@@ -3,590 +3,691 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cloud Dynasty · Aether Director</title>
-  <meta name="description" content="SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg." />
-  <meta property="og:title" content="Cloud Dynasty · Aether Director" />
-  <meta property="og:description" content="SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg." />
-  <style>
-    :root {
-      --cd-black: #030509;
-      --cd-midnight: #080F1D;
-      --cd-surface: #101827;
-      --cd-border: #1E2C45;
-      --cd-ivory: #F4F3EF;
-      --cd-silver: #D9E0E8;
-      --cd-platinum: #AAB7C8;
-      --cd-gold: #C8A96B;
-      --cd-blue: #315D91;
-      --cd-violet: #6550A0;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--cd-black);
-      color: var(--cd-silver);
-      font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
-      min-height: 100vh;
-      line-height: 1.5;
-    }
-    header {
-      border-bottom: 1px solid var(--cd-border);
-      background: var(--cd-midnight);
-      padding: 14px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 14px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cd-ivory);
-    }
-    .brand-tag {
-      border: 1px solid var(--cd-gold);
-      color: var(--cd-gold);
-      font-size: 11px;
-      padding: 2px 8px;
-      letter-spacing: 0.1em;
-    }
-    .subtitle {
-      color: var(--cd-platinum);
-      font-size: 12px;
-    }
-    main {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 24px;
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 20px;
-    }
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
-    }
-    .panel {
-      background: var(--cd-midnight);
-      border: 1px solid var(--cd-border);
-      padding: 18px;
-      margin-bottom: 20px;
-    }
-    .panel h2 {
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--cd-gold);
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    label {
-      display: block;
-      font-size: 12px;
-      color: var(--cd-platinum);
-      margin-bottom: 6px;
-      margin-top: 10px;
-    }
-    label:first-of-type { margin-top: 0; }
-    input, textarea, select {
-      width: 100%;
-      background: var(--cd-black);
-      color: var(--cd-ivory);
-      border: 1px solid var(--cd-border);
-      padding: 9px 10px;
-      font-size: 13px;
-      font-family: inherit;
-    }
-    textarea { min-height: 92px; resize: vertical; }
-    input:focus, textarea:focus, select:focus {
-      outline: none;
-      border-color: var(--cd-gold);
-    }
-    .row {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      margin-top: 12px;
-    }
-    button {
-      background: var(--cd-gold);
-      color: var(--cd-black);
-      border: 1px solid var(--cd-gold);
-      padding: 9px 14px;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    button.secondary {
-      background: transparent;
-      color: var(--cd-silver);
-      border-color: var(--cd-border);
-    }
-    button.secondary:hover { border-color: var(--cd-gold); color: var(--cd-gold); }
-    button:disabled { opacity: 0.55; cursor: wait; }
-    .reply-box {
-      margin-top: 12px;
-      background: var(--cd-black);
-      border-left: 2px solid var(--cd-gold);
-      padding: 10px 12px;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 12px;
-      white-space: pre-wrap;
-      color: var(--cd-ivory);
-      min-height: 44px;
-    }
-    .job-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 280px;
-      overflow-y: auto;
-    }
-    .job-item {
-      border: 1px solid var(--cd-border);
-      background: var(--cd-black);
-      padding: 10px 12px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      text-align: left;
-      width: 100%;
-      color: var(--cd-silver);
-      text-transform: none;
-      letter-spacing: 0;
-      font-weight: 400;
-    }
-    .job-item:hover, .job-item.active {
-      border-color: var(--cd-gold);
-    }
-    .job-id {
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      color: var(--cd-ivory);
-      font-size: 12px;
-    }
-    .job-meta {
-      font-size: 11px;
-      color: var(--cd-platinum);
-    }
-    video {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: var(--cd-black);
-      border: 1px solid var(--cd-border);
-      display: block;
-    }
-    .frames-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
-    .frame-card {
-      border: 1px solid var(--cd-border);
-      background: var(--cd-black);
-    }
-    .frame-card img {
-      width: 100%;
-      display: block;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-    }
-    .frame-caption {
-      padding: 6px 8px;
-      font-size: 11px;
-      color: var(--cd-platinum);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .scenes-pre {
-      background: var(--cd-black);
-      border: 1px solid var(--cd-border);
-      padding: 10px 12px;
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 12px;
-      white-space: pre-wrap;
-      color: var(--cd-silver);
-      margin-top: 12px;
-    }
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      flex: 1;
-      background: var(--cd-black);
-      color: var(--cd-platinum);
-      border: 1px solid var(--cd-border);
-      padding: 7px 10px;
-      font-size: 11px;
-    }
-    .tab-btn.active {
-      border-color: var(--cd-gold);
-      color: var(--cd-gold);
-    }
-    .hidden { display: none; }
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 16px;
-      font-size: 12px;
-      color: var(--cd-platinum);
-      margin-top: 10px;
-    }
-    .meta-strip span strong {
-      color: var(--cd-ivory);
-      font-weight: 500;
-    }
-    .outbox-item {
-      border-top: 1px solid var(--cd-border);
-      padding: 8px 0;
-      font-size: 12px;
-    }
-    .outbox-item:first-child { border-top: none; }
-    .outbox-head {
-      display: flex;
-      justify-content: space-between;
-      color: var(--cd-gold);
-      font-family: "JetBrains Mono", ui-monospace, monospace;
-      font-size: 11px;
-      margin-bottom: 3px;
-    }
-  </style>
+  <title>Cloud Dynasty — Beyond Boundaries, Beyond Time · Aether Director</title>
+  <meta name="description" content="Cloud Dynasty presents Aether Director — Built on Vision, United by Purpose, Defined by Infinity. SMS/USSD cinematic film director for feature phones and modern studios." />
+  <meta property="og:title" content="Cloud Dynasty — Beyond Boundaries, Beyond Time" />
+  <meta property="og:description" content="Infinite Possibilities, One Eternal Dynasty. Experience Aether Director — SMS/USSD-first cinematic production." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
 </head>
 <body>
-  <header>
-    <div>
-      <div class="brand">
-        <span>Cloud Dynasty · Aether Director</span>
-        <span class="brand-tag">v0.1.0-poc</span>
-      </div>
-      <div class="subtitle">SMS/USSD Cinematic Script-to-Video Pipeline · Node.js + ffmpeg</div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <!-- Transparent Midnight Glass Header -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#simulator" class="wordmark" data-nav="simulator" aria-label="Cloud Dynasty Home">
+        <svg class="emblem-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g class="emblem-ring">
+            <circle cx="24" cy="24" r="20" stroke="url(#cdRing)" stroke-width="1" stroke-dasharray="18 6 4 6"/>
+          </g>
+          <path d="M12 29C12 22.4 17.4 17 24 17C30.6 17 36 22.4 36 29" stroke="#D9E0E8" stroke-width="1.2"/>
+          <path d="M24 10L27.4 20.6L38 24L27.4 27.4L24 38L20.6 27.4L10 24L20.6 20.6L24 10Z" stroke="#C8A96B" stroke-width="1.15" fill="rgba(200,169,107,0.12)"/>
+          <circle cx="24" cy="24" r="2.2" fill="#F4F3EF"/>
+          <defs>
+            <linearGradient id="cdRing" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#D9E0E8"/>
+              <stop offset="55%" stop-color="#AAB7C8"/>
+              <stop offset="100%" stop-color="#C8A96B"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <span class="wordmark-text">Cloud Dynasty</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <button type="button" class="nav-link active" data-nav="simulator">Simulator</button>
+        <button type="button" class="nav-link" data-nav="overview">Overview</button>
+        <button type="button" class="nav-link" data-nav="director">Director</button>
+        <button type="button" class="nav-link" data-nav="queue">Queue</button>
+        <button type="button" class="nav-link" data-nav="library">Library</button>
+      </nav>
+
+      <button type="button" class="btn-primary" id="topNewProjectBtn">New Project</button>
     </div>
   </header>
 
-  <main>
-    <section>
-      <div class="panel">
-        <div class="tabs">
-          <button type="button" class="tab-btn active" id="tabDirector">Director CLI</button>
-          <button type="button" class="tab-btn" id="tabSms">SMS Gateway</button>
-        </div>
+  <main class="container">
+    <div class="notice-bar hidden" id="noticeBar" role="status" aria-live="polite">
+      <span id="noticeText"></span>
+      <button type="button" class="btn-secondary btn-sm" id="noticeClose">Dismiss</button>
+    </div>
 
-        <div id="directorPane">
-          <label for="scriptInput">Script</label>
-          <textarea id="scriptInput">Scene 1: A lone figure stands on a rain-soaked rooftop under neon clouds. Scene 2: Lightning reveals an ancient symbol glowing on the concrete. Scene 3: The figure raises a feature phone; the screen pulses with celestial light. Scene 4: Across the city, screens awaken. The dynasty begins.</textarea>
-          <div class="row">
-            <div style="flex:1">
-              <label for="maxScenesInput" style="margin-top:0">Max Scenes</label>
-              <select id="maxScenesInput">
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4" selected>4</option>
-                <option value="5">5</option>
-                <option value="6">6</option>
-              </select>
-            </div>
-            <div style="flex:1">
-              <label for="jobIdInput" style="margin-top:0">Job ID (optional)</label>
-              <input id="jobIdInput" type="text" placeholder="auto" />
-            </div>
-          </div>
-          <div class="row">
-            <button type="button" id="generateBtn">Render MP4</button>
-            <button type="button" class="secondary" id="previewBtn">Preview Scenes</button>
-          </div>
+    <!-- VIEW 1: 01 · THE ENTRANCE — NOKIA 110 SIMULATOR + SCREENING ROOM -->
+    <section id="view-simulator" class="view-section">
+      <div class="entrance-hero">
+        <div class="entrance-copy">
+          <div class="eyebrow">01 · The Entrance · Aether Director</div>
+          <h1>SMS-first cinema, <em>beyond boundaries.</em></h1>
+          <p>Submit a story from a ₹1,500 feature phone via SMS or dial <strong>*888#</strong> in USSD mode. Cloud Dynasty orchestrates scene direction, ambient sound, anamorphic frames, HD/4K MP4 rendering, and compressed 2G previews.</p>
         </div>
-
-        <div id="smsPane" class="hidden">
-          <label for="smsFrom">Sender Number</label>
-          <input id="smsFrom" type="text" value="+910000000000" />
-          <label for="smsBody">SMS Body (script, "help", or "status &lt;job_id&gt;")</label>
-          <textarea id="smsBody">A child looks up at monsoon clouds. A silver phone lights up with stars. The first frame of a new dynasty is born.</textarea>
-          <div class="row">
-            <button type="button" id="sendSmsBtn">Send SMS</button>
-            <button type="button" class="secondary" id="smsHelpBtn">help</button>
-          </div>
+        <div class="entrance-marker" aria-hidden="true">
+          <div class="marker-num">01</div>
+          <div class="marker-caption">The Dynasty Begins</div>
         </div>
-
-        <div class="reply-box" id="replyOutput">Ready. Select a job or submit a script.</div>
       </div>
 
-      <div class="panel">
-        <h2>
-          <span>Jobs</span>
-          <button type="button" class="secondary" id="refreshJobsBtn" style="padding:3px 8px;font-size:10px;">Refresh</button>
-        </h2>
-        <div class="job-list" id="jobList"></div>
-      </div>
+      <div class="studio-grid">
+        <div>
+          <div class="phone-shell">
+            <div class="phone-speaker" aria-hidden="true"></div>
+            <div class="phone-brand">NOKIA · 110</div>
 
-      <div class="panel">
-        <h2>SMS Outbox</h2>
-        <div id="outboxList"><div class="job-meta">No SMS logs yet.</div></div>
+            <div class="lcd-frame">
+              <div class="lcd-status">
+                <span>GSM 2G · 4/4</span>
+                <span id="lcdModeLabel">SMS</span>
+              </div>
+              <div class="lcd-screen-body">
+                <div class="lcd-output" id="lcdOutput">Ready. Type a script or dial *888# for USSD menu.</div>
+                <textarea class="lcd-input" id="lcdInput" rows="3" placeholder="Scene 1: Baarish on rooftop. Scene 2: Nokia glows."></textarea>
+              </div>
+              <div class="lcd-meta">
+                <span id="lcdCounter">0/160 · 1 SMS</span>
+                <span id="lcdSessionTag">IDLE</span>
+              </div>
+            </div>
+
+            <div class="segmented" role="tablist" aria-label="Feature phone mode">
+              <button type="button" class="seg-btn active" id="modeSmsBtn" role="tab" aria-selected="true">SMS Script</button>
+              <button type="button" class="seg-btn" id="modeUssdBtn" role="tab" aria-selected="false">USSD *888#</button>
+            </div>
+
+            <div class="phone-softkeys">
+              <button type="button" class="softkey call" id="phoneSendBtn">Send SMS</button>
+              <button type="button" class="softkey" id="phoneClearBtn">Clear</button>
+            </div>
+
+            <div class="keypad" aria-label="Feature phone keypad">
+              <button type="button" class="key-btn" data-key="1">1<span>. ,</span></button>
+              <button type="button" class="key-btn" data-key="2">2<span>ABC</span></button>
+              <button type="button" class="key-btn" data-key="3">3<span>DEF</span></button>
+              <button type="button" class="key-btn" data-key="4">4<span>GHI</span></button>
+              <button type="button" class="key-btn" data-key="5">5<span>JKL</span></button>
+              <button type="button" class="key-btn" data-key="6">6<span>MNO</span></button>
+              <button type="button" class="key-btn" data-key="7">7<span>PQRS</span></button>
+              <button type="button" class="key-btn" data-key="8">8<span>TUV</span></button>
+              <button type="button" class="key-btn" data-key="9">9<span>WXYZ</span></button>
+              <button type="button" class="key-btn" data-key="*">*<span>USSD</span></button>
+              <button type="button" class="key-btn" data-key="0">0<span>BACK</span></button>
+              <button type="button" class="key-btn" data-key="#">#<span>DIAL</span></button>
+            </div>
+          </div>
+
+          <div class="presets-bar">
+            <div class="presets-label">Quick SMS scripts</div>
+            <div class="preset-list">
+              <button type="button" class="preset-btn" data-preset="monsoon">Monsoon Rooftop</button>
+              <button type="button" class="preset-btn" data-preset="chai">Chai Stall Dawn</button>
+              <button type="button" class="preset-btn" data-preset="express">Night Express</button>
+              <button type="button" class="preset-btn" data-preset="ocean">Ocean Signal</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2 id="viewerTitle">Screening Room</h2>
+              <div class="meta-line" id="viewerMeta">Select or render a film to inspect HD and 2G outputs.</div>
+            </div>
+            <div class="quality-switch" role="group" aria-label="Video quality">
+              <button type="button" class="quality-btn active" id="qHdBtn">HD Video</button>
+              <button type="button" class="quality-btn" id="q2gBtn">2G 180p</button>
+            </div>
+          </div>
+
+          <div class="video-wrap">
+            <video id="videoPlayer" controls playsinline preload="metadata"></video>
+          </div>
+
+          <div class="screening-actions">
+            <div class="bandwidth-note" id="bandwidthNote">Waiting for film selection.</div>
+            <div class="action-links">
+              <button type="button" class="btn-secondary btn-sm" id="copySignedHdBtn">Signed HD Link</button>
+              <a class="btn-secondary btn-sm" id="downloadHdLink" href="#" download>Download HD</a>
+              <a class="btn-secondary btn-sm" id="download2gLink" href="#" download>Download 2G</a>
+              <a class="btn-secondary btn-sm" id="downloadSrtLink" href="#" download style="display:none;">SRT</a>
+            </div>
+          </div>
+
+          <div class="storyboard-section">
+            <div class="section-heading">
+              <h3>Storyboard Frames</h3>
+              <span id="frameCountLabel">0 frames</span>
+            </div>
+            <div class="frames-grid" id="framesGrid"></div>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section>
-      <div class="panel">
-        <h2>
-          <span id="viewerTitle">Film Preview</span>
-          <span id="viewerBadge" class="brand-tag">NO JOB</span>
-        </h2>
-        <video id="videoPlayer" controls playsinline preload="metadata"></video>
-        <div class="meta-strip" id="metaStrip"></div>
-        <pre class="scenes-pre" id="scenesPre">Select a job from the list to inspect its scenes and frames.</pre>
-        <div class="frames-grid" id="framesGrid"></div>
+    <!-- VIEW 2: OVERVIEW & PROVIDER READINESS -->
+    <section id="view-overview" class="view-section hidden">
+      <div class="page-intro">
+        <div class="eyebrow silver">System Intelligence</div>
+        <h1>Platform overview.</h1>
+        <p>Live counts queried directly from SQLite, storage utilization, and configured local versus external adapter readiness.</p>
+      </div>
+
+      <div class="metrics-grid" id="overviewMetrics"></div>
+
+      <div class="split-grid">
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Provider Adapters</h2>
+              <div class="meta-line">External providers stay inactive until server env credentials are provided.</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Subsystem</th>
+                  <th>Adapter</th>
+                  <th>Mode</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="providersBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>System Health & Storage</h2>
+              <div class="meta-line">SQLite database, FFmpeg engine, and local confinement status.</div>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="pingHealthBtn">Check Health</button>
+          </div>
+          <div class="code-block" id="healthResult">Click "Check Health" to query /api/health.</div>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>cURL SMS Webhook Test</h2>
+              <div class="meta-line">Send a test JSON payload to the gateway.</div>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="copyCurlBtn">Copy</button>
+          </div>
+          <div class="code-block" id="curlCodeBlock">Loading...</div>
+        </div>
+
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Termux Android Gateway</h2>
+              <div class="meta-line">Connect an idle Android device over Termux:API.</div>
+            </div>
+            <button type="button" class="btn-secondary btn-sm" id="copyTermuxBtn">Copy</button>
+          </div>
+          <div class="code-block" id="termuxCodeBlock">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STORY DIRECTOR, PROJECTS & CHARACTERS -->
+    <section id="view-director" class="view-section hidden">
+      <div class="page-intro">
+        <div class="eyebrow">04 · The Creation</div>
+        <h1>Story Director & production workspace.</h1>
+        <p>Create persistent projects, extract consistent characters and shot blueprints, configure presets, transitions, grading, audio beds, and watermarks, then dispatch renders to the background queue.</p>
+      </div>
+
+      <div class="director-grid">
+        <div class="surface-panel">
+          <div class="panel-header">
+            <div class="panel-title-group">
+              <h2>Project Composer</h2>
+              <div class="meta-line">Saved persistently in SQLite.</div>
+            </div>
+          </div>
+
+          <label class="field-label" for="projSelect">Load existing project</label>
+          <select class="select-input" id="projSelect"></select>
+
+          <label class="field-label" for="projTitle">Project title</label>
+          <input class="text-input" id="projTitle" type="text" placeholder="Monsoon Rooftop Signal" />
+
+          <label class="field-label" for="projScript">Script</label>
+          <textarea class="text-area" id="projScript">Scene 1: Baarish falls on a dark Mumbai rooftop under neon clouds. Scene 2: Lightning flashes over the city skyline. Scene 3: A lone hero raises a Nokia 110 glowing with starlight. Scene 4: Morning sun rises golden over quiet village hills.</textarea>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="projStyle">Visual style</label>
+              <select class="select-input" id="projStyle">
+                <option value="cinematic">Cinematic</option>
+                <option value="photoreal">Photoreal</option>
+                <option value="anime">Anime</option>
+                <option value="3d">3D Animation</option>
+                <option value="fantasy">Fantasy</option>
+                <option value="scifi">Sci-Fi</option>
+                <option value="horror">Horror</option>
+                <option value="documentary">Documentary</option>
+                <option value="historical">Historical</option>
+                <option value="commercial">Commercial</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="projScenes">Max scenes</label>
+              <select class="select-input" id="projScenes">
+                <option value="2">2 scenes</option>
+                <option value="3">3 scenes</option>
+                <option value="4" selected>4 scenes</option>
+                <option value="5">5 scenes</option>
+                <option value="6">6 scenes</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="projResolution">Resolution</label>
+              <select class="select-input" id="projResolution">
+                <option value="480p">480p (Compact)</option>
+                <option value="720p" selected>720p (HD)</option>
+                <option value="1080p">1080p (Full HD)</option>
+                <option value="2160p">2160p (4K UHD)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="projAspect">Aspect ratio</label>
+              <select class="select-input" id="projAspect">
+                <option value="16:9" selected>16:9 Landscape</option>
+                <option value="9:16">9:16 Vertical</option>
+                <option value="1:1">1:1 Square</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" for="projPreset">Render preset</label>
+              <select class="select-input" id="projPreset">
+                <option value="web_hd" selected>Web HD (720p 16:9)</option>
+                <option value="social_vertical">Social Vertical (1080p 9:16)</option>
+                <option value="cinema_4k">Cinema 4K (2160p 16:9)</option>
+                <option value="sms_2g">Compact 2G (480p 16:9)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="projTransition">Transition</label>
+              <select class="select-input" id="projTransition">
+                <option value="fade" selected>Fade</option>
+                <option value="xfade_dissolve">Cross Dissolve</option>
+                <option value="xfade_wipe">Wipe Left</option>
+                <option value="hard_cut">Hard Cut</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" for="projGrade">Color grade</label>
+          <select class="select-input" id="projGrade">
+            <option value="midnight_gold" selected>Midnight & Gold</option>
+            <option value="noir_mono">Noir Monochrome</option>
+            <option value="warm_vintage">Warm Vintage</option>
+            <option value="teal_orange">Teal & Orange</option>
+            <option value="raw">Raw Unfiltered</option>
+          </select>
+
+          <label class="field-label" for="projWatermark">Watermark text (optional)</label>
+          <input class="text-input" id="projWatermark" type="text" maxlength="36" placeholder="Cloud Dynasty" />
+
+          <div class="form-checks">
+            <label><input type="checkbox" id="projAudio" checked /> Ambient score</label>
+            <label><input type="checkbox" id="projSfx" /> SFX bed</label>
+            <label><input type="checkbox" id="projSubtitles" checked /> SRT subtitles</label>
+            <label><input type="checkbox" id="projIntroOutro" /> Intro & Outro cards</label>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-primary" id="saveAndQueueBtn">Save & Queue Render</button>
+            <button type="button" class="btn-secondary" id="analyzeStoryBtn">Analyze Story</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="surface-panel" style="margin-bottom:22px;">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Extracted Characters</h2>
+                <div class="meta-line">Cross-scene consistency profiles.</div>
+              </div>
+            </div>
+            <div id="charactersList" class="empty-state">Select or analyze a project to inspect characters.</div>
+          </div>
+
+          <div class="surface-panel">
+            <div class="panel-header">
+              <div class="panel-title-group">
+                <h2>Structured Scene Blueprint</h2>
+                <div class="meta-line">Locations, camera angles, lighting, SFX, transitions, and prompts.</div>
+              </div>
+            </div>
+            <div id="blueprintScenesList" class="empty-state">Click "Analyze Story" to generate a structured breakdown.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BACKGROUND JOB QUEUE & LOGS -->
+    <section id="view-queue" class="view-section hidden">
+      <div class="page-intro">
+        <div class="eyebrow silver">Execution Pipeline</div>
+        <h1>Rendering queue & worker logs.</h1>
+        <p>Background jobs persisted in SQLite with real stage progression, retries, cancellation, and structured execution logs.</p>
+      </div>
+
+      <div class="surface-panel" style="margin-bottom:22px;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Jobs</h2>
+            <div class="meta-line" id="queueMeta">Auto-refreshes while jobs are active.</div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="refreshQueueBtn">Refresh</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Job ID</th>
+                <th>Channel</th>
+                <th>Status</th>
+                <th>Progress</th>
+                <th>Stage</th>
+                <th class="num">HD Size</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="queueBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2 id="logsTitle">Job Logs</h2>
+            <div class="meta-line">Click any job ID above to inspect execution logs.</div>
+          </div>
+        </div>
+        <div class="code-block" id="jobLogsBlock">No job selected.</div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: VIDEO LIBRARY, DOWNLOAD CENTER & SMS OUTBOX -->
+    <section id="view-library" class="view-section hidden">
+      <div class="page-intro">
+        <div class="eyebrow">06 · The Legacy</div>
+        <h1>Video library & SMS outbox.</h1>
+        <p>Completed productions with auto-generated thumbnails, expiring signed download links, and masked SMS gateway history.</p>
+      </div>
+
+      <div class="surface-panel" style="margin-bottom:24px;">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>Completed Videos</h2>
+            <div class="meta-line" id="libraryCountMeta">0 videos</div>
+          </div>
+          <input type="search" class="text-input search-input" id="librarySearch" placeholder="Filter by job ID or script..." />
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Preview</th>
+                <th>Job ID</th>
+                <th>Channel</th>
+                <th>Script</th>
+                <th class="num">HD</th>
+                <th class="num">2G</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="libraryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="surface-panel">
+        <div class="panel-header">
+          <div class="panel-title-group">
+            <h2>SMS Gateway Outbox</h2>
+            <div class="meta-line">Sender numbers are masked for privacy. Duplicate retries are suppressed automatically.</div>
+          </div>
+          <button type="button" class="btn-secondary btn-sm" id="refreshOutboxBtn">Refresh</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Timestamp</th>
+                <th>Sender</th>
+                <th>Received SMS</th>
+                <th>Job ID</th>
+              </tr>
+            </thead>
+            <tbody id="outboxBody"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
-  <script>
-    const els = {
-      tabDirector: document.getElementById("tabDirector"),
-      tabSms: document.getElementById("tabSms"),
-      directorPane: document.getElementById("directorPane"),
-      smsPane: document.getElementById("smsPane"),
-      scriptInput: document.getElementById("scriptInput"),
-      maxScenesInput: document.getElementById("maxScenesInput"),
-      jobIdInput: document.getElementById("jobIdInput"),
-      generateBtn: document.getElementById("generateBtn"),
-      previewBtn: document.getElementById("previewBtn"),
-      smsFrom: document.getElementById("smsFrom"),
-      smsBody: document.getElementById("smsBody"),
-      sendSmsBtn: document.getElementById("sendSmsBtn"),
-      smsHelpBtn: document.getElementById("smsHelpBtn"),
-      replyOutput: document.getElementById("replyOutput"),
-      jobList: document.getElementById("jobList"),
-      refreshJobsBtn: document.getElementById("refreshJobsBtn"),
-      outboxList: document.getElementById("outboxList"),
-      viewerTitle: document.getElementById("viewerTitle"),
-      viewerBadge: document.getElementById("viewerBadge"),
-      videoPlayer: document.getElementById("videoPlayer"),
-      metaStrip: document.getElementById("metaStrip"),
-      scenesPre: document.getElementById("scenesPre"),
-      framesGrid: document.getElementById("framesGrid"),
-    };
+  <!-- THE SEVEN PILLARS OF CLOUD DYNASTY (Architectural Brand Architecture) -->
+  <div class="pillars-wrap">
+    <!-- 02 · THE IDENTITY -->
+    <section class="pillar-band reveal" id="pillar-identity">
+      <div class="pillar-head">
+        <div class="pillar-index" aria-hidden="true">02</div>
+        <div>
+          <div class="eyebrow">The Identity · Founding Philosophy</div>
+          <h2 class="pillar-title">The DNA of a <em>Dynasty.</em></h2>
+          <p class="pillar-lead">Royal in presence. Futuristic in execution. Eternal in identity. Every digital creation carries four sovereign principles built to outlast temporary trends.</p>
+        </div>
+      </div>
 
-    let activeJobId = null;
+      <div class="manifesto-quote">
+        <h3>We were never made to fit the sky.</h3>
+        <div class="manifesto-sub">We were made to redefine infinity.</div>
+        <div class="eyebrow silver" style="margin-top:16px;">Cloud Dynasty · Founding Philosophy</div>
+      </div>
 
-    function setTab(mode) {
-      const isDir = mode === "director";
-      els.tabDirector.classList.toggle("active", isDir);
-      els.tabSms.classList.toggle("active", !isDir);
-      els.directorPane.classList.toggle("hidden", !isDir);
-      els.smsPane.classList.toggle("hidden", isDir);
-    }
+      <div class="dynasty-grid-4">
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">PRINCIPLE I</div>
+          <h3>Eternal</h3>
+          <p>Timeless architecture engineered to remain authoritative long after fleeting cycles pass.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">PRINCIPLE II</div>
+          <h3>Celestial</h3>
+          <p>Clouds, stars, cosmic depth, and expansive negative space that let vision breathe.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">PRINCIPLE III</div>
+          <h3>Sovereign</h3>
+          <p>Measured authority, quiet exclusivity, and unmistakable identity across every interface.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">PRINCIPLE IV</div>
+          <h3>Intelligent</h3>
+          <p>Precision engineering, clarity of hierarchy, and resilient local-first innovation.</p>
+        </div>
+      </div>
+    </section>
 
-    els.tabDirector.addEventListener("click", () => setTab("director"));
-    els.tabSms.addEventListener("click", () => setTab("sms"));
+    <!-- 03 · THE EMPIRE -->
+    <section class="pillar-band reveal" id="pillar-empire">
+      <div class="pillar-head">
+        <div class="pillar-index" aria-hidden="true">03</div>
+        <div>
+          <div class="eyebrow silver">The Empire · Ecosystem</div>
+          <h2 class="pillar-title">One interconnected <em>ecosystem.</em></h2>
+          <p class="pillar-lead">An empire of infinite possibilities where minimal hardware and modern orchestration converge into a single open protocol.</p>
+        </div>
+      </div>
 
-    function setBusy(busy, msg) {
-      els.generateBtn.disabled = busy;
-      els.previewBtn.disabled = busy;
-      els.sendSmsBtn.disabled = busy;
-      if (msg) els.replyOutput.textContent = msg;
-    }
+      <div class="dynasty-grid-3">
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">DIVISION 01</div>
+          <h3>SMS &amp; USSD Gateway</h3>
+          <p>Open *888# and SMS ingestion designed for ₹1,500 feature phones with sender masking and duplicate suppression.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">DIVISION 02</div>
+          <h3>Aether Story Director</h3>
+          <p>Structured scene intelligence extracting characters, locations, lighting, camera moves, SFX, and visual prompts.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">DIVISION 03</div>
+          <h3>Cinema Render Engine</h3>
+          <p>FFmpeg composition spanning 480p to 4K, xfade transitions, color grading, ambient scores, watermarks, and 2G delivery.</p>
+        </div>
+      </div>
+    </section>
 
-    function addMetaStat(label, value) {
-      const span = document.createElement("span");
-      span.append(label + ": ");
-      const strong = document.createElement("strong");
-      strong.textContent = value;
-      span.append(strong);
-      els.metaStrip.append(span);
-    }
+    <!-- 04 · THE CREATION -->
+    <section class="pillar-band reveal" id="pillar-creation">
+      <div class="pillar-head">
+        <div class="pillar-index" aria-hidden="true">04</div>
+        <div>
+          <div class="eyebrow">The Creation · Ideas Into Reality</div>
+          <h2 class="pillar-title">From single message to <em>cinema.</em></h2>
+          <p class="pillar-lead">Where vision becomes legacy through disciplined modular craft, SQLite persistence, and verifiable production pipelines.</p>
+        </div>
+      </div>
 
-    async function loadJob(jobId) {
-      const res = await fetch("/api/jobs/" + encodeURIComponent(jobId));
-      if (!res.ok) return;
-      const data = await res.json();
-      const meta = data.meta;
-      activeJobId = meta.job_id;
+      <div class="dynasty-grid-3">
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">STAGE 01</div>
+          <h3>Script &amp; Blueprint</h3>
+          <p>Short SMS or full story scripts transformed into reproducible scenes and cross-scene character profiles.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">STAGE 02</div>
+          <h3>Visuals &amp; Sound</h3>
+          <p>Ten-style procedural frames, multi-seed variations, synthesized ambient beds, SFX pulses, and synced SRT subtitles.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">STAGE 03</div>
+          <h3>Master &amp; 2G Delivery</h3>
+          <p>Validated MP4 masters, intro/outro slates, expiring signed links, and ultra-compressed 180p feature-phone previews.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
-      els.viewerTitle.textContent = "Job " + meta.job_id + (meta.is_demo ? " (Demo)" : "");
-      els.viewerBadge.textContent = meta.scene_count + " SCENES";
-      els.videoPlayer.src = data.video_url;
+  <!-- 05 · THE VISION — THE LIGHT REALM (Signature Eternal Ivory Contrast Section) -->
+  <section class="light-realm reveal" id="pillar-vision">
+    <div class="light-realm-inner">
+      <div>
+        <div class="light-eyebrow">A Different Dimension · 05</div>
+        <h2>Not everything extraordinary lives in darkness. <em>Some things are born in light.</em></h2>
+        <p>A space dedicated to clarity, imagination, and the limitless possibilities of creation. The future has no ceiling—even on the simplest phone ever made.</p>
+        <button type="button" class="btn-light-realm" id="discoverVisionBtn">Discover the Vision ↗</button>
+      </div>
 
-      els.metaStrip.textContent = "";
-      addMetaStat("Token", meta.download_token || "-");
-      addMetaStat("Duration", meta.duration_sec ? meta.duration_sec.toFixed(1) + "s" : "-");
-      addMetaStat("Size", meta.video_size_bytes ? Math.round(meta.video_size_bytes / 1024) + " KB" : "-");
-      addMetaStat("Elapsed", meta.elapsed_sec ? meta.elapsed_sec + "s" : "-");
+      <div class="light-tenets">
+        <div>
+          <div class="light-tenet-label">Brand Tagline</div>
+          <div class="light-tenet-text">Beyond Boundaries, Beyond Time.</div>
+        </div>
+        <div>
+          <div class="light-tenet-label">Signature</div>
+          <div class="light-tenet-text">Built on Vision, United by Purpose, Defined by Infinity.</div>
+        </div>
+        <div>
+          <div class="light-tenet-label">Philosophy</div>
+          <div class="light-tenet-text">Infinite Possibilities, One Eternal Dynasty.</div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-      els.scenesPre.textContent = data.scenes_text || meta.script_preview || "";
+  <!-- 06 · THE LEGACY -->
+  <div class="pillars-wrap">
+    <section class="pillar-band reveal" id="pillar-legacy">
+      <div class="pillar-head">
+        <div class="pillar-index" aria-hidden="true">06</div>
+        <div>
+          <div class="eyebrow">The Legacy · Stories That Remain</div>
+          <h2 class="pillar-title">Born beyond the <em>ordinary.</em></h2>
+          <p class="pillar-lead">Real milestones recorded in this workspace—preserved artifacts, open protocols, and offline-first resilience.</p>
+        </div>
+      </div>
 
-      els.framesGrid.textContent = "";
-      (data.frames || []).forEach((url, idx) => {
-        const card = document.createElement("div");
-        card.className = "frame-card";
-        const img = document.createElement("img");
-        img.src = url;
-        img.alt = "Scene " + (idx + 1);
-        const cap = document.createElement("div");
-        cap.className = "frame-caption";
-        const s = (meta.scenes || [])[idx];
-        cap.textContent = s ? ("[" + s.index + "] " + s.mood.toUpperCase() + " · " + s.title) : url.split("/").pop();
-        card.append(img, cap);
-        els.framesGrid.append(card);
-      });
+      <div class="dynasty-grid-3">
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">ARCHIVE · DEMO001</div>
+          <h3>First SMS Proof</h3>
+          <p>Original imported GitHub demo film preserved intact inside the library and automatically indexed on boot.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">ARCHIVE · MONSOON01</div>
+          <h3>2G Bandwidth Leap</h3>
+          <p>Anamorphic HD production paired with an ultra-compressed 180p preview built for constrained feature-phone networks.</p>
+        </div>
+        <div class="dynasty-card">
+          <div class="dynasty-card-num">PROTOCOL · V1.0</div>
+          <h3>Sovereign Architecture</h3>
+          <p>Zero-credential local core with parameterized SQLite, expiring HMAC download tokens, Docker readiness, and 17 passing tests.</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
-      document.querySelectorAll(".job-item").forEach((el) => {
-        el.classList.toggle("active", el.dataset.jobId === activeJobId);
-      });
-    }
+  <!-- 07 · THE CONNECTION & MONUMENTAL DYNASTY WORDMARK FOOTER -->
+  <footer class="dynasty-footer" id="pillar-connection">
+    <div class="footer-inner">
+      <div class="footer-top">
+        <div class="footer-manifesto">
+          <div class="eyebrow">07 · The Connection · Enter the Dynasty</div>
+          <p>Where Vision Becomes Legacy.</p>
+          <div class="footer-signature">Cloud Dynasty — Beyond Boundaries. Beyond Time.</div>
+        </div>
 
-    async function refreshJobs(selectFirstIfNone = false) {
-      const res = await fetch("/api/jobs");
-      if (!res.ok) return;
-      const data = await res.json();
-      const jobs = data.jobs || [];
-      els.jobList.textContent = "";
+        <div class="footer-links">
+          <div class="footer-col">
+            <h4>Studio</h4>
+            <button type="button" data-footer-nav="simulator">Simulator</button>
+            <button type="button" data-footer-nav="director">Story Director</button>
+            <button type="button" data-footer-nav="queue">Render Queue</button>
+            <button type="button" data-footer-nav="library">Film Library</button>
+          </div>
+          <div class="footer-col">
+            <h4>Architecture</h4>
+            <a href="#pillar-identity">The Identity</a>
+            <a href="#pillar-empire">The Empire</a>
+            <a href="#pillar-vision">Light Realm</a>
+            <a href="#pillar-legacy">The Legacy</a>
+          </div>
+          <div class="footer-col">
+            <h4>System</h4>
+            <button type="button" data-footer-nav="overview">Overview &amp; Providers</button>
+            <a href="/api/health" target="_blank" rel="noopener">Health JSON</a>
+            <a href="/api/protocol" target="_blank" rel="noopener">Open Protocol</a>
+          </div>
+        </div>
+      </div>
 
-      if (jobs.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "job-meta";
-        empty.textContent = "No jobs yet.";
-        els.jobList.append(empty);
-        return;
-      }
+      <div class="monumental-wordmark" aria-hidden="true">Cloud Dynasty</div>
 
-      jobs.forEach((job) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "job-item" + (job.job_id === activeJobId ? " active" : "");
-        btn.dataset.jobId = job.job_id;
+      <div class="footer-bottom">
+        <span>BUILT ON VISION · UNITED BY PURPOSE · DEFINED BY INFINITY</span>
+        <span>AETHER DIRECTOR V1.0</span>
+      </div>
+    </div>
+  </footer>
 
-        const left = document.createElement("div");
-        const idEl = document.createElement("div");
-        idEl.className = "job-id";
-        idEl.textContent = job.job_id + (job.is_demo ? " · demo" : "");
-        const prev = document.createElement("div");
-        prev.className = "job-meta";
-        prev.textContent = (job.script_preview || "").slice(0, 44);
-        left.append(idEl, prev);
-
-        const right = document.createElement("div");
-        right.className = "job-meta";
-        right.textContent = job.scene_count + " scenes";
-
-        btn.append(left, right);
-        btn.addEventListener("click", () => loadJob(job.job_id));
-        els.jobList.append(btn);
-      });
-
-      if (selectFirstIfNone && !activeJobId && jobs.length > 0) {
-        await loadJob(jobs[0].job_id);
-      }
-    }
-
-    async function refreshOutbox() {
-      const res = await fetch("/api/outbox");
-      if (!res.ok) return;
-      const data = await res.json();
-      const entries = data.entries || [];
-      els.outboxList.textContent = "";
-
-      if (entries.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "job-meta";
-        empty.textContent = "No SMS logs yet.";
-        els.outboxList.append(empty);
-        return;
-      }
-
-      entries.slice(0, 10).forEach((entry) => {
-        const row = document.createElement("div");
-        row.className = "outbox-item";
-        const head = document.createElement("div");
-        head.className = "outbox-head";
-        head.textContent = entry.from + " → " + entry.job_id;
-        const body = document.createElement("div");
-        body.className = "job-meta";
-        body.textContent = entry.received.slice(0, 80);
-        row.append(head, body);
-        els.outboxList.append(row);
-      });
-    }
-
-    els.previewBtn.addEventListener("click", async () => {
-      const res = await fetch("/api/scenes/preview", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          script: els.scriptInput.value,
-          max_scenes: Number(els.maxScenesInput.value),
-        }),
-      });
-      const data = await res.json();
-      els.replyOutput.textContent = data.summary || "No scenes.";
-    });
-
-    els.generateBtn.addEventListener("click", async () => {
-      setBusy(true, "Generating frames and stitching MP4 via ffmpeg...");
-      try {
-        const payload = {
-          script: els.scriptInput.value,
-          max_scenes: Number(els.maxScenesInput.value),
-        };
-        const customId = els.jobIdInput.value.trim();
-        if (customId) payload.job_id = customId;
-
-        const res = await fetch("/api/direct", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok) {
-          els.replyOutput.textContent = "Error: " + (data.error || res.statusText);
-          return;
-        }
-        els.replyOutput.textContent = data.sms_reply;
-        await refreshJobs(false);
-        await loadJob(data.job_id);
-      } finally {
-        setBusy(false);
-      }
-    });
-
-    async function sendSms(bodyText) {
-      setBusy(true, "Processing incoming SMS...");
-      try {
-        const res = await fetch("/api/sms", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: els.smsFrom.value.trim() || "unknown",
-            body: bodyText,
-          }),
-        });
-        const data = await res.json();
-        els.replyOutput.textContent = data.reply || data.error || "No reply.";
-        if (data.job && data.job.job_id) {
-          await refreshJobs(false);
-          await loadJob(data.job.job_id);
-        }
-        await refreshOutbox();
-      } finally {
-        setBusy(false);
-      }
-    }
-
-    els.sendSmsBtn.addEventListener("click", () => sendSms(els.smsBody.value));
-    els.smsHelpBtn.addEventListener("click", () => sendSms("help"));
-    els.refreshJobsBtn.addEventListener("click", () => refreshJobs(false));
-
-    refreshJobs(true);
-    refreshOutbox();
-  </script>
+  <script src="/app.js"></script>
 </body>
 </html>

@@ -1,0 +1,104 @@
+{
+  "job_id": "monsoon01",
+  "brand": "Cloud Dynasty · Aether Director",
+  "version": "0.2.0-poc",
+  "channel": "studio",
+  "created_utc": "2026-12-18T19:21:38.895Z",
+  "script_preview": "Scene 1: Baarish falls on a dark Mumbai rooftop under neon clouds. Scene 2: Lightning flashes over the city skyline. Scene 3: A lone hero raises a Nokia 110 glowing with starlight. Scene 4: Morning su",
+  "scene_count": 4,
+  "scenes": [
+    {
+      "index": 1,
+      "title": "Baarish falls on a dark Mumbai rooftop…",
+      "description": "Baarish falls on a dark Mumbai rooftop under neon clouds.",
+      "visual_prompt": "cinematic still, Baarish falls on a dark Mumbai rooftop under neon clouds., film grain, anamorphic 24mm lens, mood: tense, camera: push in, motifs: rain, city, Cloud Dynasty midnight navy and dynasty gold grading",
+      "duration_sec": 3,
+      "mood": "tense",
+      "camera": "push_in",
+      "motifs": [
+        "rain",
+        "city"
+      ]
+    },
+    {
+      "index": 2,
+      "title": "Lightning flashes over the city skyline",
+      "description": "Lightning flashes over the city skyline.",
+      "visual_prompt": "cinematic still, Lightning flashes over the city skyline., film grain, anamorphic 24mm lens, mood: tense, camera: pan right, motifs: lightning, city, Cloud Dynasty midnight navy and dynasty gold grading",
+      "duration_sec": 3.5,
+      "mood": "tense",
+      "camera": "pan_right",
+      "motifs": [
+        "lightning",
+        "city"
+      ]
+    },
+    {
+      "index": 3,
+      "title": "A lone hero raises a Nokia 110 glowing with…",
+      "description": "A lone hero raises a Nokia 110 glowing with starlight.",
+      "visual_prompt": "cinematic still, A lone hero raises a Nokia 110 glowing with starlight., film grain, anamorphic 24mm lens, mood: ethereal, camera: pull out, motifs: phone, figure, Cloud Dynasty midnight navy and dynasty gold grading",
+      "duration_sec": 3,
+      "mood": "ethereal",
+      "camera": "pull_out",
+      "motifs": [
+        "phone",
+        "figure"
+      ]
+    },
+    {
+      "index": 4,
+      "title": "Morning sun rises golden over quiet village…",
+      "description": "Morning sun rises golden over quiet village hills.",
+      "visual_prompt": "cinematic still, Morning sun rises golden over quiet village hills., film grain, anamorphic 24mm lens, mood: warm, camera: pan left, motifs: village, sun, Cloud Dynasty midnight navy and dynasty gold grading",
+      "duration_sec": 3.5,
+      "mood": "warm",
+      "camera": "pan_left",
+      "motifs": [
+        "village",
+        "sun"
+      ]
+    }
+  ],
+  "video_path": "/app/applet/output/monsoon01/aether_monsoon01.mp4",
+  "video_size_bytes": 675695,
+  "preview_2g_size_bytes": 69383,
+  "has_preview_2g": true,
+  "elapsed_sec": 4.26,
+  "sms_reply": "AETHER monsoon01\n4 scenes · 2G: 68KB\nLink: aether://9b02e269\nReply STATUS monsoon01",
+  "download_token": "9b02e269",
+  "pipeline_trace": [
+    {
+      "stage": "gateway",
+      "label": "STUDIO Gateway",
+      "ms": 8,
+      "detail": "240 chars · 2 SMS segments"
+    },
+    {
+      "stage": "scenes",
+      "label": "Scene Engine",
+      "ms": 5,
+      "detail": "4 shots · moods: tense, tense, ethereal, warm"
+    },
+    {
+      "stage": "frames",
+      "label": "Frame Generator",
+      "ms": 589,
+      "detail": "4 frames @ 1280x720 JPEG"
+    },
+    {
+      "stage": "ffmpeg_hd",
+      "label": "ffmpeg HD Concat",
+      "ms": 3080,
+      "detail": "660 KB · H.264 24fps"
+    },
+    {
+      "stage": "ffmpeg_2g",
+      "label": "2G Preview Pack",
+      "ms": 583,
+      "detail": "68 KB · 320x180 12fps"
+    }
+  ],
+  "duration_sec": 13,
+  "format_name": "mov,mp4,m4a,3gp,3g2,mj2"
+}

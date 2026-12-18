@@ -1,5 +1,5 @@
 {
   "name": "Cloud Dynasty · Aether Director",
-  "description": "SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg.",
+  "description": "SMS/USSD cinematic film director for feature phones (Nokia 110 class) with Android gateway simulation, scene decomposition, procedural cinema frames, and ffmpeg video stitching.",
   "requestFramePermissions": []
 }

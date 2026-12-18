@@ -1,0 +1,11 @@
+node_modules
+dist
+data
+output
+outbox
+.env
+.env.local
+.git
+*.log
+tests
+docs
