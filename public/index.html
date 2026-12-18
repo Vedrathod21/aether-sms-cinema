@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cloud Dynasty · Aether Director</title>
+  <meta name="description" content="SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg." />
+  <meta property="og:title" content="Cloud Dynasty · Aether Director" />
+  <meta property="og:description" content="SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg." />
+  <style>
+    :root {
+      --cd-black: #030509;
+      --cd-midnight: #080F1D;
+      --cd-surface: #101827;
+      --cd-border: #1E2C45;
+      --cd-ivory: #F4F3EF;
+      --cd-silver: #D9E0E8;
+      --cd-platinum: #AAB7C8;
+      --cd-gold: #C8A96B;
+      --cd-blue: #315D91;
+      --cd-violet: #6550A0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--cd-black);
+      color: var(--cd-silver);
+      font-family: "DejaVu Sans", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--cd-border);
+      background: var(--cd-midnight);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cd-ivory);
+    }
+    .brand-tag {
+      border: 1px solid var(--cd-gold);
+      color: var(--cd-gold);
+      font-size: 11px;
+      padding: 2px 8px;
+      letter-spacing: 0.1em;
+    }
+    .subtitle {
+      color: var(--cd-platinum);
+      font-size: 12px;
+    }
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--cd-midnight);
+      border: 1px solid var(--cd-border);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .panel h2 {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--cd-platinum);
+      margin-bottom: 6px;
+      margin-top: 10px;
+    }
+    label:first-of-type { margin-top: 0; }
+    input, textarea, select {
+      width: 100%;
+      background: var(--cd-black);
+      color: var(--cd-ivory);
+      border: 1px solid var(--cd-border);
+      padding: 9px 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--cd-gold);
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    button {
+      background: var(--cd-gold);
+      color: var(--cd-black);
+      border: 1px solid var(--cd-gold);
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: transparent;
+      color: var(--cd-silver);
+      border-color: var(--cd-border);
+    }
+    button.secondary:hover { border-color: var(--cd-gold); color: var(--cd-gold); }
+    button:disabled { opacity: 0.55; cursor: wait; }
+    .reply-box {
+      margin-top: 12px;
+      background: var(--cd-black);
+      border-left: 2px solid var(--cd-gold);
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: var(--cd-ivory);
+      min-height: 44px;
+    }
+    .job-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .job-item {
+      border: 1px solid var(--cd-border);
+      background: var(--cd-black);
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      width: 100%;
+      color: var(--cd-silver);
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 400;
+    }
+    .job-item:hover, .job-item.active {
+      border-color: var(--cd-gold);
+    }
+    .job-id {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      color: var(--cd-ivory);
+      font-size: 12px;
+    }
+    .job-meta {
+      font-size: 11px;
+      color: var(--cd-platinum);
+    }
+    video {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: var(--cd-black);
+      border: 1px solid var(--cd-border);
+      display: block;
+    }
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .frame-card {
+      border: 1px solid var(--cd-border);
+      background: var(--cd-black);
+    }
+    .frame-card img {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .frame-caption {
+      padding: 6px 8px;
+      font-size: 11px;
+      color: var(--cd-platinum);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .scenes-pre {
+      background: var(--cd-black);
+      border: 1px solid var(--cd-border);
+      padding: 10px 12px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      color: var(--cd-silver);
+      margin-top: 12px;
+    }
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      flex: 1;
+      background: var(--cd-black);
+      color: var(--cd-platinum);
+      border: 1px solid var(--cd-border);
+      padding: 7px 10px;
+      font-size: 11px;
+    }
+    .tab-btn.active {
+      border-color: var(--cd-gold);
+      color: var(--cd-gold);
+    }
+    .hidden { display: none; }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--cd-platinum);
+      margin-top: 10px;
+    }
+    .meta-strip span strong {
+      color: var(--cd-ivory);
+      font-weight: 500;
+    }
+    .outbox-item {
+      border-top: 1px solid var(--cd-border);
+      padding: 8px 0;
+      font-size: 12px;
+    }
+    .outbox-item:first-child { border-top: none; }
+    .outbox-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--cd-gold);
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="brand">
+        <span>Cloud Dynasty · Aether Director</span>
+        <span class="brand-tag">v0.1.0-poc</span>
+      </div>
+      <div class="subtitle">SMS/USSD Cinematic Script-to-Video Pipeline · Node.js + ffmpeg</div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="panel">
+        <div class="tabs">
+          <button type="button" class="tab-btn active" id="tabDirector">Director CLI</button>
+          <button type="button" class="tab-btn" id="tabSms">SMS Gateway</button>
+        </div>
+
+        <div id="directorPane">
+          <label for="scriptInput">Script</label>
+          <textarea id="scriptInput">Scene 1: A lone figure stands on a rain-soaked rooftop under neon clouds. Scene 2: Lightning reveals an ancient symbol glowing on the concrete. Scene 3: The figure raises a feature phone; the screen pulses with celestial light. Scene 4: Across the city, screens awaken. The dynasty begins.</textarea>
+          <div class="row">
+            <div style="flex:1">
+              <label for="maxScenesInput" style="margin-top:0">Max Scenes</label>
+              <select id="maxScenesInput">
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4" selected>4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+              </select>
+            </div>
+            <div style="flex:1">
+              <label for="jobIdInput" style="margin-top:0">Job ID (optional)</label>
+              <input id="jobIdInput" type="text" placeholder="auto" />
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" id="generateBtn">Render MP4</button>
+            <button type="button" class="secondary" id="previewBtn">Preview Scenes</button>
+          </div>
+        </div>
+
+        <div id="smsPane" class="hidden">
+          <label for="smsFrom">Sender Number</label>
+          <input id="smsFrom" type="text" value="+910000000000" />
+          <label for="smsBody">SMS Body (script, "help", or "status &lt;job_id&gt;")</label>
+          <textarea id="smsBody">A child looks up at monsoon clouds. A silver phone lights up with stars. The first frame of a new dynasty is born.</textarea>
+          <div class="row">
+            <button type="button" id="sendSmsBtn">Send SMS</button>
+            <button type="button" class="secondary" id="smsHelpBtn">help</button>
+          </div>
+        </div>
+
+        <div class="reply-box" id="replyOutput">Ready. Select a job or submit a script.</div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>Jobs</span>
+          <button type="button" class="secondary" id="refreshJobsBtn" style="padding:3px 8px;font-size:10px;">Refresh</button>
+        </h2>
+        <div class="job-list" id="jobList"></div>
+      </div>
+
+      <div class="panel">
+        <h2>SMS Outbox</h2>
+        <div id="outboxList"><div class="job-meta">No SMS logs yet.</div></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="panel">
+        <h2>
+          <span id="viewerTitle">Film Preview</span>
+          <span id="viewerBadge" class="brand-tag">NO JOB</span>
+        </h2>
+        <video id="videoPlayer" controls playsinline preload="metadata"></video>
+        <div class="meta-strip" id="metaStrip"></div>
+        <pre class="scenes-pre" id="scenesPre">Select a job from the list to inspect its scenes and frames.</pre>
+        <div class="frames-grid" id="framesGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const els = {
+      tabDirector: document.getElementById("tabDirector"),
+      tabSms: document.getElementById("tabSms"),
+      directorPane: document.getElementById("directorPane"),
+      smsPane: document.getElementById("smsPane"),
+      scriptInput: document.getElementById("scriptInput"),
+      maxScenesInput: document.getElementById("maxScenesInput"),
+      jobIdInput: document.getElementById("jobIdInput"),
+      generateBtn: document.getElementById("generateBtn"),
+      previewBtn: document.getElementById("previewBtn"),
+      smsFrom: document.getElementById("smsFrom"),
+      smsBody: document.getElementById("smsBody"),
+      sendSmsBtn: document.getElementById("sendSmsBtn"),
+      smsHelpBtn: document.getElementById("smsHelpBtn"),
+      replyOutput: document.getElementById("replyOutput"),
+      jobList: document.getElementById("jobList"),
+      refreshJobsBtn: document.getElementById("refreshJobsBtn"),
+      outboxList: document.getElementById("outboxList"),
+      viewerTitle: document.getElementById("viewerTitle"),
+      viewerBadge: document.getElementById("viewerBadge"),
+      videoPlayer: document.getElementById("videoPlayer"),
+      metaStrip: document.getElementById("metaStrip"),
+      scenesPre: document.getElementById("scenesPre"),
+      framesGrid: document.getElementById("framesGrid"),
+    };
+
+    let activeJobId = null;
+
+    function setTab(mode) {
+      const isDir = mode === "director";
+      els.tabDirector.classList.toggle("active", isDir);
+      els.tabSms.classList.toggle("active", !isDir);
+      els.directorPane.classList.toggle("hidden", !isDir);
+      els.smsPane.classList.toggle("hidden", isDir);
+    }
+
+    els.tabDirector.addEventListener("click", () => setTab("director"));
+    els.tabSms.addEventListener("click", () => setTab("sms"));
+
+    function setBusy(busy, msg) {
+      els.generateBtn.disabled = busy;
+      els.previewBtn.disabled = busy;
+      els.sendSmsBtn.disabled = busy;
+      if (msg) els.replyOutput.textContent = msg;
+    }
+
+    function addMetaStat(label, value) {
+      const span = document.createElement("span");
+      span.append(label + ": ");
+      const strong = document.createElement("strong");
+      strong.textContent = value;
+      span.append(strong);
+      els.metaStrip.append(span);
+    }
+
+    async function loadJob(jobId) {
+      const res = await fetch("/api/jobs/" + encodeURIComponent(jobId));
+      if (!res.ok) return;
+      const data = await res.json();
+      const meta = data.meta;
+      activeJobId = meta.job_id;
+
+      els.viewerTitle.textContent = "Job " + meta.job_id + (meta.is_demo ? " (Demo)" : "");
+      els.viewerBadge.textContent = meta.scene_count + " SCENES";
+      els.videoPlayer.src = data.video_url;
+
+      els.metaStrip.textContent = "";
+      addMetaStat("Token", meta.download_token || "-");
+      addMetaStat("Duration", meta.duration_sec ? meta.duration_sec.toFixed(1) + "s" : "-");
+      addMetaStat("Size", meta.video_size_bytes ? Math.round(meta.video_size_bytes / 1024) + " KB" : "-");
+      addMetaStat("Elapsed", meta.elapsed_sec ? meta.elapsed_sec + "s" : "-");
+
+      els.scenesPre.textContent = data.scenes_text || meta.script_preview || "";
+
+      els.framesGrid.textContent = "";
+      (data.frames || []).forEach((url, idx) => {
+        const card = document.createElement("div");
+        card.className = "frame-card";
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = "Scene " + (idx + 1);
+        const cap = document.createElement("div");
+        cap.className = "frame-caption";
+        const s = (meta.scenes || [])[idx];
+        cap.textContent = s ? ("[" + s.index + "] " + s.mood.toUpperCase() + " · " + s.title) : url.split("/").pop();
+        card.append(img, cap);
+        els.framesGrid.append(card);
+      });
+
+      document.querySelectorAll(".job-item").forEach((el) => {
+        el.classList.toggle("active", el.dataset.jobId === activeJobId);
+      });
+    }
+
+    async function refreshJobs(selectFirstIfNone = false) {
+      const res = await fetch("/api/jobs");
+      if (!res.ok) return;
+      const data = await res.json();
+      const jobs = data.jobs || [];
+      els.jobList.textContent = "";
+
+      if (jobs.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "job-meta";
+        empty.textContent = "No jobs yet.";
+        els.jobList.append(empty);
+        return;
+      }
+
+      jobs.forEach((job) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "job-item" + (job.job_id === activeJobId ? " active" : "");
+        btn.dataset.jobId = job.job_id;
+
+        const left = document.createElement("div");
+        const idEl = document.createElement("div");
+        idEl.className = "job-id";
+        idEl.textContent = job.job_id + (job.is_demo ? " · demo" : "");
+        const prev = document.createElement("div");
+        prev.className = "job-meta";
+        prev.textContent = (job.script_preview || "").slice(0, 44);
+        left.append(idEl, prev);
+
+        const right = document.createElement("div");
+        right.className = "job-meta";
+        right.textContent = job.scene_count + " scenes";
+
+        btn.append(left, right);
+        btn.addEventListener("click", () => loadJob(job.job_id));
+        els.jobList.append(btn);
+      });
+
+      if (selectFirstIfNone && !activeJobId && jobs.length > 0) {
+        await loadJob(jobs[0].job_id);
+      }
+    }
+
+    async function refreshOutbox() {
+      const res = await fetch("/api/outbox");
+      if (!res.ok) return;
+      const data = await res.json();
+      const entries = data.entries || [];
+      els.outboxList.textContent = "";
+
+      if (entries.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "job-meta";
+        empty.textContent = "No SMS logs yet.";
+        els.outboxList.append(empty);
+        return;
+      }
+
+      entries.slice(0, 10).forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "outbox-item";
+        const head = document.createElement("div");
+        head.className = "outbox-head";
+        head.textContent = entry.from + " → " + entry.job_id;
+        const body = document.createElement("div");
+        body.className = "job-meta";
+        body.textContent = entry.received.slice(0, 80);
+        row.append(head, body);
+        els.outboxList.append(row);
+      });
+    }
+
+    els.previewBtn.addEventListener("click", async () => {
+      const res = await fetch("/api/scenes/preview", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          script: els.scriptInput.value,
+          max_scenes: Number(els.maxScenesInput.value),
+        }),
+      });
+      const data = await res.json();
+      els.replyOutput.textContent = data.summary || "No scenes.";
+    });
+
+    els.generateBtn.addEventListener("click", async () => {
+      setBusy(true, "Generating frames and stitching MP4 via ffmpeg...");
+      try {
+        const payload = {
+          script: els.scriptInput.value,
+          max_scenes: Number(els.maxScenesInput.value),
+        };
+        const customId = els.jobIdInput.value.trim();
+        if (customId) payload.job_id = customId;
+
+        const res = await fetch("/api/direct", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          els.replyOutput.textContent = "Error: " + (data.error || res.statusText);
+          return;
+        }
+        els.replyOutput.textContent = data.sms_reply;
+        await refreshJobs(false);
+        await loadJob(data.job_id);
+      } finally {
+        setBusy(false);
+      }
+    });
+
+    async function sendSms(bodyText) {
+      setBusy(true, "Processing incoming SMS...");
+      try {
+        const res = await fetch("/api/sms", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            from: els.smsFrom.value.trim() || "unknown",
+            body: bodyText,
+          }),
+        });
+        const data = await res.json();
+        els.replyOutput.textContent = data.reply || data.error || "No reply.";
+        if (data.job && data.job.job_id) {
+          await refreshJobs(false);
+          await loadJob(data.job.job_id);
+        }
+        await refreshOutbox();
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    els.sendSmsBtn.addEventListener("click", () => sendSms(els.smsBody.value));
+    els.smsHelpBtn.addEventListener("click", () => sendSms("help"));
+    els.refreshJobsBtn.addEventListener("click", () => refreshJobs(false));
+
+    refreshJobs(true);
+    refreshOutbox();
+  </script>
+</body>
+</html>

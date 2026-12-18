@@ -1,0 +1,5 @@
+{
+  "name": "Cloud Dynasty · Aether Director",
+  "description": "SMS/USSD cinematic script-to-video director pipeline ported to Node.js and Express with ffmpeg.",
+  "requestFramePermissions": []
+}

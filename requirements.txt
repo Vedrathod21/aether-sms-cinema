@@ -1,8 +1,0 @@
-# Cloud Dynasty · Aether Director
-# Core PoC dependencies (Python 3.9+)
-Pillow>=9.0.0
-pytest>=7.0.0
-
-# Optional (not required for offline PoC):
-# requests
-# flask   # if you prefer Flask over stdlib HTTP server
