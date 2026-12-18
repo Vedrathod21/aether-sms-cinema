@@ -1,0 +1,39 @@
+{
+  "job_id": "demo001",
+  "brand": "Cloud Dynasty \u00b7 Aether Director",
+  "version": "0.1.0-poc",
+  "created_utc": "2026-12-18T19:01:45.569551+00:00",
+  "script_preview": "Scene 1: A lone figure stands on a rain-soaked rooftop under neon clouds. Scene 2: Lightning reveals an ancient symbol glowing on the concrete. Scene 3: The figure raises a feature phone; the screen p",
+  "scene_count": 4,
+  "scenes": [
+    {
+      "index": 1,
+      "title": "A lone figure stands on a rain-soaked rooftop un",
+      "duration_sec": 3.0,
+      "mood": "cinematic"
+    },
+    {
+      "index": 2,
+      "title": "Lightning reveals an ancient symbol glowing on t",
+      "duration_sec": 3.5,
+      "mood": "dramatic"
+    },
+    {
+      "index": 3,
+      "title": "The figure raises a feature phone; the screen pu",
+      "duration_sec": 3.0,
+      "mood": "ethereal"
+    },
+    {
+      "index": 4,
+      "title": "Across the city, screens awaken",
+      "duration_sec": 3.5,
+      "mood": "tense"
+    }
+  ],
+  "video_path": "/home/workdir/artifacts/aether-sms-cinema/demo/output/demo001/aether_demo001.mp4",
+  "video_size_bytes": 92476,
+  "elapsed_sec": 4.23,
+  "duration_sec": 16.458333,
+  "format_name": "mov,mp4,m4a,3gp,3g2,mj2"
+}
