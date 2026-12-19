@@ -44,4 +44,4 @@ All external providers remain **inactive** until configured on the server:
 Never expose provider credentials in client code or browser forms.
 
 ## Vercel Serverless
-See [VERCEL.md](VERCEL.md) for Vercel setup (`vercel.json` + `api/index.ts`), writable `/tmp` handling, and important serverless limitations (no built-in `ffmpeg`, ephemeral `/tmp`).
+See [VERCEL.md](VERCEL.md) for Vercel zero-config Express setup (`server.ts` + `vercel.json`), writable `/tmp` handling, and important serverless limitations (no built-in `ffmpeg`, ephemeral `/tmp`).

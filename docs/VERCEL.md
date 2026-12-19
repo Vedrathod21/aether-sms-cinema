@@ -3,7 +3,7 @@
 ## Setup
 1. Push this repository to GitHub (or connect it directly in Vercel).
 2. Import the project in **Vercel → Add New → Project**.
-3. Keep the framework preset as **Other** (Vercel reads `vercel.json` automatically).
+3. Keep Vercel's auto-detected **Express** preset (do **not** set Output Directory to `public` — that causes Vercel's Express detector to inspect `public/app.js` instead of `server.ts`).
 4. Set **Environment Variables** in Vercel Project Settings:
    - `AETHER_SIGNING_SECRET` — strong random secret for HMAC download tokens (required for consistent links across instances).
    - `AETHER_API_KEY` — optional key to protect mutating `/api/*` endpoints.
@@ -11,11 +11,11 @@
 5. Make sure your Vercel project uses **Node.js 22.x** (required for built-in `node:sqlite`).
 6. Click **Deploy**.
 
-## What `vercel.json` + `api/index.ts` Handle Automatically
-- Static studio dashboard (`public/`) is served directly from Vercel's global CDN.
-- `/api/*` and `/health` rewrite to `api/index.ts`, which lazily initializes the Express app without calling `app.listen()`.
-- Bundled demo film assets (`demo/output/**`) are included via `includeFiles`.
+## How Zero-Config Express Works Here
+- Vercel runs `npm run build` (`tsc`) and detects `server.ts` / `dist/server.js`, which explicitly imports `express` and exports `export default app`.
+- On cold start, Express middleware lazily runs `ensureInitialized()` once per warm instance without calling `app.listen()`.
 - Writable paths (`data/`, `output/`, `outbox/`) automatically switch to `/tmp/aether/*` when `process.env.VERCEL` is set, preventing read-only filesystem errors.
+- `vercel.json` keeps only global security headers so it never conflicts with Vercel's Express router.
 
 ## Important Serverless Limitations (Honest Notes)
 Standard Vercel serverless functions have three platform constraints:

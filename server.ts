@@ -71,6 +71,11 @@ app.use(securityHeaders);
 app.use(express.json({ limit: "256kb" }));
 app.use(express.urlencoded({ extended: false, limit: "256kb" }));
 
+// Lazy one-time initialization (essential for zero-config Vercel serverless cold starts)
+app.use((_req, _res, next) => {
+  ensureInitialized().then(() => next(), next);
+});
+
 // Privacy-safe request summary logger (never logs scripts, phone numbers, or tokens)
 app.use((req, res, next) => {
   if (!req.path.startsWith("/api/") && req.path !== "/health") {
