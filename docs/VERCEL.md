@@ -3,19 +3,19 @@
 ## Setup
 1. Push this repository to GitHub (or connect it directly in Vercel).
 2. Import the project in **Vercel → Add New → Project**.
-3. Keep Vercel's auto-detected **Express** preset (do **not** set Output Directory to `public` — that causes Vercel's Express detector to inspect `public/app.js` instead of `server.ts`).
-4. Set **Environment Variables** in Vercel Project Settings:
+3. Set **Environment Variables** in Vercel Project Settings:
    - `AETHER_SIGNING_SECRET` — strong random secret for HMAC download tokens (required for consistent links across instances).
    - `AETHER_API_KEY` — optional key to protect mutating `/api/*` endpoints.
    - Optional external adapters: `AETHER_IMAGE_PROVIDER_URL`/`KEY`, `AETHER_VIDEO_PROVIDER_URL`/`KEY`, `AETHER_TTS_PROVIDER_URL`/`KEY`, `AETHER_SMS_OUTBOUND_URL`/`KEY`, `AETHER_SMS_FORMAT`.
-5. Make sure your Vercel project uses **Node.js 22.x** (required for built-in `node:sqlite`).
-6. Click **Deploy**.
+4. Make sure your Vercel project uses **Node.js 22.x** (required for built-in `node:sqlite`).
+5. Click **Deploy**.
 
-## How Zero-Config Express Works Here
-- Vercel runs `npm run build` (`tsc`) and detects `server.ts` / `dist/server.js`, which explicitly imports `express` and exports `export default app`.
+## How Vercel Runs This App
+- `vercel.json` uses explicit `@vercel/node` `builds` and `routes` pointing directly at `server.ts` (avoiding auto-detection issues like `No entrypoint found which imports express`).
+- The client script is named `public/studio.js` (not `app.js`) so it never collides with reserved Express entrypoint filenames.
+- `public/**` and `demo/output/**` are bundled via `includeFiles`, and security headers are applied by Express (`securityHeaders` middleware).
 - On cold start, Express middleware lazily runs `ensureInitialized()` once per warm instance without calling `app.listen()`.
 - Writable paths (`data/`, `output/`, `outbox/`) automatically switch to `/tmp/aether/*` when `process.env.VERCEL` is set, preventing read-only filesystem errors.
-- `vercel.json` keeps only global security headers so it never conflicts with Vercel's Express router.
 
 ## Important Serverless Limitations (Honest Notes)
 Standard Vercel serverless functions have three platform constraints:
