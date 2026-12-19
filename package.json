@@ -4,6 +4,7 @@
   "private": true,
   "description": "Cloud Dynasty · Aether Director — SMS/USSD cinematic pipeline (Node.js port)",
   "type": "module",
+  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx server.ts",
     "build": "tsc",
